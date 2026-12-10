@@ -1,4 +1,4 @@
-![ELauncher](Banner.png)
+![ELauncher](banner.png)
 
 # ELauncher
 

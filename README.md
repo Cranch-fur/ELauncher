@@ -29,6 +29,7 @@ uses goes in that folder:
 | `StartupDependencies.txt` | Files that must be present, one per line. If one is missing, the launcher says so instead of starting a broken game |
 | `SplashScreen.mfx` | Your splash screen image (800 × 450) |
 | `Logo.mfx` | Your logo (400 × 130, shown at half size in the bottom-left corner) |
+| `Icon.ico` | Your window icon for the taskbar and Alt+Tab (the built-in one is used if it's missing or invalid) |
 | `RegistryPath.txt` | Turns on playtime counting (see below) |
 | `StartupDllOverrides.txt` | Only for Linux, if your mods use something other than `dsound.dll` |
 

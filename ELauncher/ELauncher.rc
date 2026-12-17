@@ -1,27 +1,52 @@
-#pragma code_page(65001)
-
-#include <windows.h>
+// Microsoft Visual C++ generated resource script.
+//
 #include "resource.h"
+/////////////////////////////////////////////////////////////////////////////
+// Russian (Russia) resources
 
-// Application icon, also used as the window icon (Properties.Resources.Icon).
-IDI_ICON             ICON    "Resources\\Icon.ico"
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_RUS)
+LANGUAGE LANG_RUSSIAN, SUBLANG_DEFAULT
+#pragma code_page(1251)
 
-// Default splash screen and logo, used when ELauncher\SplashScreen.mfx / Logo.mfx are missing.
-IDR_IMG_SPLASHSCREEN RCDATA  "Resources\\IMG_SplashScreen.png"
-IDR_IMG_LOGO         RCDATA  "Resources\\IMG_Logo.png"
+/////////////////////////////////////////////////////////////////////////////
+//
+// Icon
+//
 
-// Font of the time played label: Inter + Noto Sans CJK subset (SIL Open Font License, see Resources\Fonts-OFL.txt).
-IDR_FONT_LABEL       RCDATA  "Resources\\ELauncherLabel.ttf"
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+IDI_ICON                ICON                    "Resources\\Icon.ico"
 
-// Version information, shown in Explorer under Properties > Details.
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// RCDATA
+//
+
+IDR_IMG_SPLASHSCREEN    RCDATA                  "Resources\\IMG_SplashScreen.png"
+
+IDR_IMG_LOGO            RCDATA                  "Resources\\IMG_Logo.png"
+
+IDR_FONT_LABEL          RCDATA                  "Resources\\ELauncherLabel.ttf"
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Version
+//
+
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION     1,0,0,0
- PRODUCTVERSION  1,0,0,0
- FILEFLAGSMASK   0x3fL
- FILEFLAGS       0x0L
- FILEOS          VOS_NT_WINDOWS32
- FILETYPE        VFT_APP
- FILESUBTYPE     VFT2_UNKNOWN
+ FILEVERSION 1,1,0,0
+ PRODUCTVERSION 1,1,0,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
 BEGIN
     BLOCK "StringFileInfo"
     BEGIN
@@ -30,13 +55,13 @@ BEGIN
             VALUE "Comments", "Starts your game with a short splash screen and keeps track of how long you have played. https://github.com/Cranch-fur"
             VALUE "CompanyName", "Cranch the wolf"
             VALUE "FileDescription", "ELauncher"
-            VALUE "FileVersion", "1.0.0"
+            VALUE "FileVersion", "1.1.0.0"
             VALUE "Homepage", "https://github.com/Cranch-fur"
             VALUE "InternalName", "Eefernal Launcher.exe"
-            VALUE "LegalCopyright", "Copyright Â© 2026 Cranch the wolf"
+            VALUE "LegalCopyright", "Copyright © 2026 Cranch the wolf"
             VALUE "OriginalFilename", "Eefernal Launcher.exe"
             VALUE "ProductName", "ELauncher"
-            VALUE "ProductVersion", "1.0.0"
+            VALUE "ProductVersion", "1.1.0.0"
         END
     END
     BLOCK "VarFileInfo"
@@ -44,3 +69,44 @@ BEGIN
         VALUE "Translation", 0x0, 1200
     END
 END
+
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE 
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE 
+BEGIN
+    "\0"
+END
+
+3 TEXTINCLUDE 
+BEGIN
+    "\r\n"
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+#endif    // Russian (Russia) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+

@@ -27,6 +27,7 @@ private:
 	public:
 		static inline const std::wstring splashScreenFilePath = Utilities::Path::Combine(launcherDataDirectory, L"SplashScreen.mfx");
 		static inline const std::wstring logoFilePath = Utilities::Path::Combine(launcherDataDirectory, L"Logo.mfx");
+		static inline const std::wstring iconFilePath = Utilities::Path::Combine(launcherDataDirectory, L"Icon.ico");
 
 		static inline const std::wstring startupTargetFilePath = Utilities::Path::Combine(launcherDataDirectory, L"StartupTarget.txt");
 		static inline const std::wstring startupArgumentsFilePath = Utilities::Path::Combine(launcherDataDirectory, L"StartupArguments.txt");
@@ -85,6 +86,8 @@ private:
 	static inline const Gdiplus::Rect startupProgressBarDesignBounds = Gdiplus::Rect(0, 440, 800, 10);
 
 	static inline HWND window = nullptr;
+	static inline HICON windowIcon = nullptr;      // Large window icon, shown in the taskbar and Alt+Tab.
+	static inline HICON windowSmallIcon = nullptr; // Small window icon, shown in the title bar and Alt+Tab.
 	static inline int clientWidth = 0;
 	static inline int clientHeight = 0;
 	static inline float layoutScale = 1.0f; // Real size / design size, for things that keep their proportions (text).
@@ -105,6 +108,7 @@ private:
 	/* Implemented in Launcher.Designer.cpp. */
 	static void InitializeComponent();
 	static bool CreateHandle(HINSTANCE hInstance);
+	static HICON LoadWindowIcon(HINSTANCE hInstance, int width, int height);
 
 	static UINT GetDpi(HMONITOR monitor);
 	static Gdiplus::Rect ScaleDesignRect(const Gdiplus::Rect& designBounds);

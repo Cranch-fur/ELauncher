@@ -84,15 +84,95 @@ void Launcher::UpdateLayout()
 	startupProgressBar.bounds = ScaleDesignRect(startupProgressBarDesignBounds);
 }
 
+/*
+	Largest frame size in an .ico file, or the exact requested size if it has one, 0 if the file isn't a valid icon.
+	Windows picks the closest frame and scales it with a rough filter, so large-only icons look pixelated when shrunk.
+*/
+static int GetIconSourceSize(const std::wstring& path, int targetSize)
+{
+	std::vector<BYTE> data = Utilities::File::ReadAllBytes(path);
+	if (data.size() < 6 || data[0] != 0 || data[1] != 0 || data[2] != 1 || data[3] != 0)
+		return 0;
+
+	WORD entryCount = (WORD)(data[4] | (data[5] << 8));
+	int largestSize = 0;
+	for (WORD i = 0; i < entryCount; i++)
+	{
+		size_t offset = 6 + (size_t)i * 16;
+		if (offset + 16 > data.size())
+			break;
+
+		int width = data[offset] == 0 ? 256 : data[offset];
+		int height = data[offset + 1] == 0 ? 256 : data[offset + 1];
+		int size = width > height ? width : height;
+
+		if (size == targetSize)
+			return targetSize;
+		if (size > largestSize)
+			largestSize = size;
+	}
+
+	return largestSize;
+}
+
+/*
+	Loads the icon at the requested size: ELauncher\Icon.ico if it exists and is a valid icon,
+	otherwise the one embedded in the executable.
+
+	The file icon is resized from its largest frame with the bicubic filter (Utilities::Drawing::ResizeImage),
+	so an icon that only has a 256x256 frame still looks smooth in the taskbar.
+*/
+HICON Launcher::LoadWindowIcon(HINSTANCE hInstance, int width, int height)
+{
+	if (Utilities::File::Exists(GameStartData::iconFilePath))
+	{
+		int targetSize = width > height ? width : height;
+		int sourceSize = GetIconSourceSize(GameStartData::iconFilePath, targetSize);
+
+		HICON sourceIcon = nullptr;
+		if (sourceSize > 0 && PrivateExtractIconsW(GameStartData::iconFilePath.c_str(), 0, sourceSize, sourceSize, &sourceIcon, nullptr, 1, 0) == 1 && sourceIcon != nullptr)
+		{
+			if (sourceSize == width && sourceSize == height)
+				return sourceIcon;
+
+			Gdiplus::Bitmap* source = Gdiplus::Bitmap::FromHICON(sourceIcon);
+			DestroyIcon(sourceIcon);
+
+			if (source != nullptr && source->GetLastStatus() == Gdiplus::Ok)
+			{
+				Gdiplus::Bitmap* resized = Utilities::Drawing::ResizeImage(source, width, height);
+				delete source;
+
+				if (resized != nullptr)
+				{
+					HICON resizedIcon = nullptr;
+					resized->GetHICON(&resizedIcon);
+					delete resized;
+
+					if (resizedIcon != nullptr)
+						return resizedIcon;
+				}
+			}
+			else
+				delete source;
+		}
+	}
+
+	return (HICON)LoadImageW(hInstance, MAKEINTRESOURCEW(IDI_ICON), IMAGE_ICON, width, height, LR_DEFAULTCOLOR);
+}
+
 bool Launcher::CreateHandle(HINSTANCE hInstance)
 {
+	windowIcon = LoadWindowIcon(hInstance, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON));
+	windowSmallIcon = LoadWindowIcon(hInstance, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON));
+
 	WNDCLASSEXW windowClass = {};
 	windowClass.cbSize = sizeof(WNDCLASSEXW);
 	windowClass.lpfnWndProc = WindowProc;
 	windowClass.hInstance = hInstance;
 	windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-	windowClass.hIcon = LoadIconW(hInstance, MAKEINTRESOURCEW(IDI_ICON));
-	windowClass.hIconSm = (HICON)LoadImageW(hInstance, MAKEINTRESOURCEW(IDI_ICON), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR);
+	windowClass.hIcon = windowIcon;
+	windowClass.hIconSm = windowSmallIcon;
 	windowClass.lpszClassName = L"ELauncher";
 
 	if (RegisterClassExW(&windowClass) == 0)
@@ -145,6 +225,10 @@ bool Launcher::CreateHandle(HINSTANCE hInstance)
 
 	if (window == nullptr)
 		return false;
+
+	/* The class icons are enough for a new window, but setting them explicitly makes sure the taskbar picks them up. */
+	SendMessageW(window, WM_SETICON, ICON_BIG, (LPARAM)windowIcon);
+	SendMessageW(window, WM_SETICON, ICON_SMALL, (LPARAM)windowSmallIcon);
 
 	/* The window manager may have given it a different size than asked (Wine, tiling window managers). */
 	RECT clientRect = {};

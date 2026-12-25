@@ -251,9 +251,24 @@ bool Utilities::Wine::IsRunning()
 	return ntdll != nullptr && GetProcAddress(ntdll, "wine_get_version") != nullptr;
 }
 
+/* Native (n), builtin (b), both in the order to try them, or disabled (d). Wine disables the DLL for anything it doesn't know. */
+static bool IsValidLoadOrder(const std::wstring& loadOrder)
+{
+	static const wchar_t* const validLoadOrders[] = { L"n", L"b", L"n,b", L"b,n", L"native", L"builtin", L"native,builtin", L"builtin,native", L"d" };
+
+	for (const wchar_t* validLoadOrder : validLoadOrders)
+	{
+		if (_wcsicmp(loadOrder.c_str(), validLoadOrder) == 0)
+			return true;
+	}
+
+	return false;
+}
+
 /*
 	Saves DLL overrides for one executable, in the same place winecfg does. Wine reads them when that executable starts.
 	Takes the format of WINEDLLOVERRIDES, e.g. "dsound=n,b" or "dsound,winmm=n,b;version=b", line breaks work like ";" too.
+	Anything that isn't a valid override is skipped.
 */
 void Utilities::Wine::SetDllOverrides(const std::wstring& executableName, const std::wstring& dllOverrides)
 {
@@ -275,6 +290,10 @@ void Utilities::Wine::SetDllOverrides(const std::wstring& executableName, const 
 			continue;
 
 		std::wstring loadOrder = String::TrimSpaces(entry.substr(separator + 1));
+		std::erase(loadOrder, L' '); // "n, b" is fine too.
+		if (IsValidLoadOrder(loadOrder) == false)
+			continue;
+
 		std::wstring dllNames = entry.substr(0, separator);
 
 

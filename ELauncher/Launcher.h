@@ -34,7 +34,6 @@ private:
 		static inline const std::wstring startupDependenciesPath = Utilities::Path::Combine(launcherDataDirectory, L"StartupDependencies.txt");
 
 		static inline const std::wstring startupDllOverridesFilePath = Utilities::Path::Combine(launcherDataDirectory, L"StartupDllOverrides.txt");
-		static inline const std::wstring defaultDllOverrides = L"dsound=n,b"; // ASI Loader's dsound.dll from the game folder first, Wine's own as fallback.
 
 		static inline const std::wstring registryPathFilePath = Utilities::Path::Combine(launcherDataDirectory, L"RegistryPath.txt");
 	};

@@ -24,32 +24,32 @@ uses goes in that folder:
 
 | File | What it's for |
 | --- | --- |
-| `StartupTarget.txt` | The game to start, e.g. `DeadByDaylight.exe` **(required)** |
+| `StartupTarget.txt` | The game to start, e.g. `MyGame.exe` **(required)** |
 | `StartupArguments.txt` | Extra options to pass to the game |
 | `StartupDependencies.txt` | Files that must be present, one per line. If one is missing, the launcher says so instead of starting a broken game |
 | `SplashScreen.mfx` | Your splash screen image (800 × 450) |
 | `Logo.mfx` | Your logo (400 × 130, shown at half size in the bottom-left corner) |
 | `Icon.ico` | Your window icon for the taskbar and Alt+Tab (the built-in one is used if it's missing or invalid) |
 | `RegistryPath.txt` | Turns on playtime counting (see below) |
-| `StartupDllOverrides.txt` | Only for Linux, if your mods use something other than `dsound.dll` (see below) |
+| `StartupDllOverrides.txt` | Turns on mod loading on Linux (see below) |
 
 Only `StartupTarget.txt` is required; leave out anything you don't need. Images can be PNG, JPG, GIF or
 animated PNG, and they're resized smoothly if they're bigger or smaller than suggested.
 
 ## Playing on Linux
 
-1. In Steam, choose **Add a Non-Steam Game** and pick the launcher (e.g. `DeadByDaylight.exe` in the game's
-   folder), not the game's own `...-Win64-Shipping.exe`.
+If the game uses mods, create `StartupDllOverrides.txt` with the DLL that loads them, for example `dsound=n,b`
+for an ASI loader named `dsound.dll`. Without it, Wine uses its own version of that DLL and the mods don't load.
+Then:
+
+1. In Steam, choose **Add a Non-Steam Game** and pick the launcher, not the game itself.
 2. In its **Properties > Compatibility**, force a Proton version.
 3. Leave the launch options empty and press Play.
 
-The launcher passes on `StartupArguments.txt` and tells Wine to load the ASI loader (`dsound.dll`) from the
-game's folder, so `WINEDLLOVERRIDES="dsound=n,b" %command%` and the arguments don't have to be typed into Steam.
-
-If your mods are loaded by another DLL, name it in `StartupDllOverrides.txt`, in the same format as
-`WINEDLLOVERRIDES`, for example `version=n,b`. It's used instead of `dsound=n,b`. It applies to the program in
-`StartupTarget.txt`, so that has to be the one that loads the mods. The setting is saved in the Proton / Wine
-prefix; to turn one off again, set it to `b`, for example `version=b`.
+The file has the same format as `WINEDLLOVERRIDES`, one override per line or separated by `;`. Anything that isn't
+a valid override is skipped. It applies to the program in `StartupTarget.txt`, so that has to be the one that loads
+the mods. Overrides are saved in the Proton / Wine prefix, so deleting the file doesn't undo them; to turn one off
+again, set it to `b`, for example `dsound=b`.
 
 ## Playtime
 

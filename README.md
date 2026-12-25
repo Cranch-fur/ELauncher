@@ -14,8 +14,8 @@ extra to install, and it works on Windows and on Linux (through Steam's Proton o
 - **Starts your game** with the settings you choose, and checks that the files it needs are in place.
 - **Counts your playtime** and shows it on the splash screen, for example "127.3 hours played", in
   the language of your system (14 languages, English for the rest).
-- **Gets mods working on Linux:** it lets games load ASI mods under Proton and Wine without any
-  extra launch options.
+- **Gets DLL mods working on Linux:** it lets games load modified and custom libraries under Proton and Wine without any
+  extra steps from end-user.
 
 ## Setting it up
 
@@ -31,7 +31,7 @@ uses goes in that folder:
 | `Logo.mfx` | Your logo (400 × 130, shown at half size in the bottom-left corner) |
 | `Icon.ico` | Your window icon for the taskbar and Alt+Tab (the built-in one is used if it's missing or invalid) |
 | `RegistryPath.txt` | Turns on playtime counting (see below) |
-| `StartupDllOverrides.txt` | Turns on mod loading on Linux (see below) |
+| `StartupDllOverrides.txt` | Determines whether certain DLL's should be overwritten or emulated by Wine |
 
 Only `StartupTarget.txt` is required; leave out anything you don't need. Images can be PNG, JPG, GIF or
 animated PNG, and they're resized smoothly if they're bigger or smaller than suggested.

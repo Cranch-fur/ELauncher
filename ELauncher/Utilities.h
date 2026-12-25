@@ -53,6 +53,7 @@ namespace Utilities
 	public:
 		static std::wstring GetLauncherDirectory();
 		static std::wstring GetDirectoryName(const std::wstring& path);
+		static std::wstring GetFileName(const std::wstring& path);
 
 		static std::wstring Combine(const std::wstring& directory, const std::wstring& path);
 	};
@@ -64,16 +65,7 @@ namespace Utilities
 	{
 	public:
 		static std::wstring TrimLineBreaks(std::wstring string);
-	};
-
-
-
-
-	class Environment
-	{
-	public:
-		static std::wstring GetVariable(const std::wstring& name);
-		static void SetVariable(const std::wstring& name, const std::wstring& value);
+		static std::wstring TrimSpaces(const std::wstring& string);
 	};
 
 
@@ -85,6 +77,7 @@ namespace Utilities
 		static bool TryGetUint32(const std::wstring& path, const std::wstring& keyName, uint32_t& value);
 		static uint32_t GetUint32(const std::wstring& path, const std::wstring& keyName, uint32_t defaultValue);
 		static bool SetUint32(const std::wstring& path, const std::wstring& keyName, uint32_t value);
+		static bool SetString(const std::wstring& path, const std::wstring& keyName, const std::wstring& value);
 	};
 
 
@@ -94,6 +87,7 @@ namespace Utilities
 	{
 	public:
 		static bool IsRunning();
+		static void SetDllOverrides(const std::wstring& executableName, const std::wstring& dllOverrides);
 	};
 
 

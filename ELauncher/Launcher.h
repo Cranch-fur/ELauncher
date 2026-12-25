@@ -129,7 +129,7 @@ private:
 	static void Exit();
 	static void ExitWithMessage(const std::wstring& message, UINT messageType);
 
-	static void ApplyWineDllOverrides();
+	static void ApplyWineDllOverrides(const std::wstring& startupTarget);
 	static void StartProcess(const std::wstring& startupTarget, const std::wstring& startupArguments);
 
 	static void Launcher_AnimationTick();

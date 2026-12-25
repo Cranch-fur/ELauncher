@@ -26,26 +26,20 @@ void Launcher::ExitWithMessage(const std::wstring& message, UINT messageType)
 
 /*
 	On Linux the game runs through Wine / Proton, which prefers its own built-in DLLs, so ASI Loader's dsound.dll would be ignored.
-	The game inherits our environment, so this has the same effect as WINEDLLOVERRIDES="dsound=n,b" %command% in Steam.
-	Overrides already set (e.g. from Steam launch options) are kept and come last, so they take priority.
+	This has the same effect as WINEDLLOVERRIDES="dsound=n,b" %command% in Steam, but is saved in Wine's registry for the game's executable:
+	Wine only reads that variable from the Linux environment, which can't be changed from here, so setting it wouldn't reach the game.
+	WINEDLLOVERRIDES from Steam launch options still takes priority, Wine checks it before the registry.
 */
-void Launcher::ApplyWineDllOverrides()
+void Launcher::ApplyWineDllOverrides(const std::wstring& startupTarget)
 {
 	if (Utilities::Wine::IsRunning() == false)
 		return;
 
 	std::wstring dllOverrides = GameStartData::defaultDllOverrides;
 	if (Utilities::File::Exists(GameStartData::startupDllOverridesFilePath))
-		dllOverrides = Utilities::String::TrimLineBreaks(Utilities::File::ReadAllText(GameStartData::startupDllOverridesFilePath));
+		dllOverrides = Utilities::File::ReadAllText(GameStartData::startupDllOverridesFilePath);
 
-	if (dllOverrides.empty())
-		return;
-
-	std::wstring existingDllOverrides = Utilities::Environment::GetVariable(L"WINEDLLOVERRIDES");
-	if (existingDllOverrides.empty() == false)
-		dllOverrides += L";" + existingDllOverrides;
-
-	Utilities::Environment::SetVariable(L"WINEDLLOVERRIDES", dllOverrides);
+	Utilities::Wine::SetDllOverrides(Utilities::Path::GetFileName(startupTarget), dllOverrides);
 }
 
 void Launcher::StartProcess(const std::wstring& startupTarget, const std::wstring& startupArguments)
@@ -310,7 +304,7 @@ void Launcher::Launcher_Shown()
 
 
 	/* Under Wine / Proton, let the game load ASI Loader (see ApplyWineDllOverrides). */
-	ApplyWineDllOverrides();
+	ApplyWineDllOverrides(startupTarget);
 
 
 	/* Attempt starting a new process using data we've obtained. */

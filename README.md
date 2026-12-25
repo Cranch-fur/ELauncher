@@ -14,8 +14,8 @@ extra to install, and it works on Windows and on Linux (through Steam's Proton o
 - **Starts your game** with the settings you choose, and checks that the files it needs are in place.
 - **Counts your playtime** and shows it on the splash screen, for example "127.3 hours played", in
   the language of your system (14 languages, English for the rest).
-- **Gets mods working on Linux:** it lets games load ASI mods under Proton and Wine without any
-  extra launch options.
+- **Gets DLL mods working on Linux:** it lets games load modified and custom libraries under Proton and Wine without any
+  extra steps from end-user.
 
 ## Setting it up
 
@@ -24,21 +24,34 @@ uses goes in that folder:
 
 | File | What it's for |
 | --- | --- |
-| `StartupTarget.txt` | The game to start, e.g. `DeadByDaylight.exe` **(required)** |
+| `StartupTarget.txt` | The game to start, e.g. `Game.exe` **(required)** |
 | `StartupArguments.txt` | Extra options to pass to the game |
 | `StartupDependencies.txt` | Files that must be present, one per line. If one is missing, the launcher says so instead of starting a broken game |
 | `SplashScreen.mfx` | Your splash screen image (800 × 450) |
 | `Logo.mfx` | Your logo (400 × 130, shown at half size in the bottom-left corner) |
 | `Icon.ico` | Your window icon for the taskbar and Alt+Tab (the built-in one is used if it's missing or invalid) |
 | `RegistryPath.txt` | Turns on playtime counting (see below) |
-| `StartupDllOverrides.txt` | Only for Linux, if your mods use something other than `dsound.dll` |
+| `StartupDllOverrides.txt` | Determines whether certain DLL's should be overwritten or emulated by Wine |
 
 Only `StartupTarget.txt` is required; leave out anything you don't need. Images can be PNG, JPG, GIF or
 animated PNG, and they're resized smoothly if they're bigger or smaller than suggested.
 
+## Playing on Linux
+
+If the game uses DLL based modifications, create `StartupDllOverrides.txt` with the DLL that loads them, for example `dsound=n,b`. Without it, Wine uses its own version of that DLL and the mods don't load.
+
+Then:
+1. In Steam, choose **Add a Non-Steam Game** and pick the launcher, not the game itself.
+2. In its **Properties > Compatibility**, force a Proton version.
+3. Leave the launch options empty and press Play.
+
+The file has the same format as `WINEDLLOVERRIDES`, one override per line or separated by `;`. Anything that isn't
+a valid override is skipped. Overrides are saved in the Proton / Wine prefix, so deleting the file doesn't undo them; to turn one off
+again, set it to `b`, for example `dsound=b`.
+
 ## Playtime
 
 To count playtime, create `RegistryPath.txt` with a name for the counter, for example
-`SOFTWARE\ELauncher\MyGame`. The launcher then stays quietly in the background while you play and
+`SOFTWARE\ELauncher\Game`. The launcher then stays quietly in the background while you play and
 saves your time every few seconds, so even a crash loses almost nothing. Time while your PC is asleep
 isn't counted.

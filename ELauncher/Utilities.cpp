@@ -144,6 +144,11 @@ std::wstring Utilities::Path::GetDirectoryName(const std::wstring& path)
 	return path.substr(0, separator);
 }
 
+std::wstring Utilities::Path::GetFileName(const std::wstring& path)
+{
+	return path.substr(path.find_last_of(L"\\/") + 1);
+}
+
 /* Same as Path.Combine: an absolute path is returned as it is. */
 std::wstring Utilities::Path::Combine(const std::wstring& directory, const std::wstring& path)
 {
@@ -169,27 +174,14 @@ std::wstring Utilities::String::TrimLineBreaks(std::wstring string)
 	return string;
 }
 
-
-
-
-/* Returns an empty string if the variable isn't set. */
-std::wstring Utilities::Environment::GetVariable(const std::wstring& name)
+/* Removes spaces and tabs from both ends. */
+std::wstring Utilities::String::TrimSpaces(const std::wstring& string)
 {
-	DWORD length = GetEnvironmentVariableW(name.c_str(), nullptr, 0);
-	if (length == 0)
+	size_t first = string.find_first_not_of(L" \t");
+	if (first == std::wstring::npos)
 		return std::wstring();
 
-	std::wstring value(length, L'\0');
-	length = GetEnvironmentVariableW(name.c_str(), value.data(), length);
-	value.resize(length);
-
-	return value;
-}
-
-/* Processes started afterwards inherit the variable. */
-void Utilities::Environment::SetVariable(const std::wstring& name, const std::wstring& value)
-{
-	SetEnvironmentVariableW(name.c_str(), value.c_str());
+	return string.substr(first, string.find_last_not_of(L" \t") - first + 1);
 }
 
 
@@ -239,6 +231,16 @@ bool Utilities::Registry::SetUint32(const std::wstring& path, const std::wstring
 	return status == ERROR_SUCCESS;
 }
 
+/* Value under HKEY_CURRENT_USER, the key is created if it doesn't exist yet. */
+bool Utilities::Registry::SetString(const std::wstring& path, const std::wstring& keyName, const std::wstring& value)
+{
+	if (path.empty() || keyName.empty())
+		return false;
+
+	DWORD dataSize = (DWORD)((value.size() + 1) * sizeof(wchar_t)); // Includes the null terminator.
+	return RegSetKeyValueW(HKEY_CURRENT_USER, path.c_str(), keyName.c_str(), REG_SZ, value.c_str(), dataSize) == ERROR_SUCCESS;
+}
+
 
 
 
@@ -247,6 +249,72 @@ bool Utilities::Wine::IsRunning()
 {
 	HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
 	return ntdll != nullptr && GetProcAddress(ntdll, "wine_get_version") != nullptr;
+}
+
+/* Native (n), builtin (b), both in the order to try them, or disabled (d). Wine disables the DLL for anything it doesn't know. */
+static bool IsValidLoadOrder(const std::wstring& loadOrder)
+{
+	static const wchar_t* const validLoadOrders[] = { L"n", L"b", L"n,b", L"b,n", L"native", L"builtin", L"native,builtin", L"builtin,native", L"d" };
+
+	for (const wchar_t* validLoadOrder : validLoadOrders)
+	{
+		if (_wcsicmp(loadOrder.c_str(), validLoadOrder) == 0)
+			return true;
+	}
+
+	return false;
+}
+
+/*
+	Saves DLL overrides for one executable, in the same place winecfg does. Wine reads them when that executable starts.
+	Takes the format of WINEDLLOVERRIDES, e.g. "dsound=n,b" or "dsound,winmm=n,b;version=b", line breaks work like ";" too.
+	Anything that isn't a valid override is skipped.
+*/
+void Utilities::Wine::SetDllOverrides(const std::wstring& executableName, const std::wstring& dllOverrides)
+{
+	const std::wstring registryPath = L"Software\\Wine\\AppDefaults\\" + executableName + L"\\DllOverrides";
+	const std::wstring dllExtension = L".dll";
+
+	size_t entryStart = 0;
+	while (entryStart < dllOverrides.size())
+	{
+		size_t entryEnd = dllOverrides.find_first_of(L";\r\n", entryStart);
+		if (entryEnd == std::wstring::npos)
+			entryEnd = dllOverrides.size();
+
+		std::wstring entry = dllOverrides.substr(entryStart, entryEnd - entryStart);
+		entryStart = entryEnd + 1;
+
+		size_t separator = entry.find(L'=');
+		if (separator == std::wstring::npos)
+			continue;
+
+		std::wstring loadOrder = String::TrimSpaces(entry.substr(separator + 1));
+		std::erase(loadOrder, L' '); // "n, b" is fine too.
+		if (IsValidLoadOrder(loadOrder) == false)
+			continue;
+
+		std::wstring dllNames = entry.substr(0, separator);
+
+
+		/* One load order can be given to several DLLs, separated by commas. */
+		size_t nameStart = 0;
+		while (nameStart < dllNames.size())
+		{
+			size_t nameEnd = dllNames.find(L',', nameStart);
+			if (nameEnd == std::wstring::npos)
+				nameEnd = dllNames.size();
+
+			std::wstring dllName = String::TrimSpaces(dllNames.substr(nameStart, nameEnd - nameStart));
+			nameStart = nameEnd + 1;
+
+			/* Wine looks the name up without ".dll". */
+			if (dllName.size() > dllExtension.size() && _wcsicmp(dllName.c_str() + dllName.size() - dllExtension.size(), dllExtension.c_str()) == 0)
+				dllName.resize(dllName.size() - dllExtension.size());
+
+			Registry::SetString(registryPath, dllName, loadOrder);
+		}
+	}
 }
 
 
